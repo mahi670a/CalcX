@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ماشین‌حساب سریع پوزیشن</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#15132a">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="JM">
 <meta name="claude:search" content="ماشین‌حساب سریع حجم پوزیشن فیوچرز: قیمت ورود و حد ضرر را وارد می‌کنید و ارزش پوزیشن، تعداد و مارجین را می‌بینید. Position size calculator.">
 <style>
 :root{--bg:#f4f3fa;--card:#fff;--tx:#17152b;--mu:#64627a;--ac:#6d4fd8;--on:#fff;--bad:#c22d45;--ok:#13804f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -27,6 +33,7 @@ button.on{background:var(--ac);color:var(--on)}
 </head>
 <body>
 <main>
+<img src="icon.png" alt="JM" width="56" height="56" style="display:block;margin:0 auto 8px;border-radius:14px">
 <div class="c">
 <label>حد ضرر ٪<input id="stop" inputmode="decimal" autocomplete="off"></label>
 <div class="chips"><button>0.5</button><button>1</button></div>
@@ -36,9 +43,9 @@ button.on{background:var(--ac);color:var(--on)}
 </div>
 </div>
 <div class="c" aria-live="polite">
-<label style="text-align:center">ارزش پوزیشن $ (برای کپی بزن)</label>
-<div class="big" id="pos">—</div>
-<div class="r"><span>مارجین</span><b id="margin">—</b></div>
+<label style="text-align:center">مارجین $ (برای کپی بزن)</label>
+<div class="big" id="margin" role="button" tabindex="0">—</div>
+<div class="r"><span>ارزش پوزیشن</span><b id="pos">—</b></div>
 <div class="r"><span>ضرر در استاپ</span><b id="loss">—</b></div>
 <div id="warn"></div>
 </div>
@@ -60,9 +67,9 @@ function calc(){
   document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',num(b.textContent)===num($('stop').value)));
   const [s,r,l,c,fee]=['stop','risk','lev','cap','fee'].map(k=>num($(k).value));
   if(![s,r,c].every(x=>x>0)||!(l>=1)||!(fee>=0)||s>=100||r>100){
-    ['pos','margin','loss'].forEach(k=>$(k).textContent='—');$('warn').textContent='';delete $('pos').dataset.v;return}
+    ['pos','margin','loss'].forEach(k=>$(k).textContent='—');$('warn').textContent='';delete $('margin').dataset.v;return}
   const d=s/100, loss=c*r/100, pos=loss/(d+fee/100), m=pos/l, w=[];
-  $('pos').textContent=f(pos);$('pos').dataset.v=pos.toFixed(2);$('margin').textContent='$'+f(m);$('loss').textContent='$'+f(loss);
+  $('margin').textContent=f(m);$('margin').dataset.v=m.toFixed(2);$('pos').textContent='$'+f(pos);$('loss').textContent='$'+f(loss);
   if(m>c)w.push('⚠️ مارجین از موجودی بیشتر است.');
   if(d>=1/l-0.005)w.push('⚠️ خطر لیکویید قبل از استاپ. اهرم را کم کن.');
   $('warn').innerHTML=w.join('<br>');
@@ -70,8 +77,9 @@ function calc(){
 document.addEventListener('input',e=>{const i=e.target;if(/^[.٫]/.test(i.value))i.value='0'+i.value;calc()});
 document.querySelectorAll('input').forEach(i=>i.addEventListener('focus',()=>setTimeout(()=>i.select(),0)));
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{$('stop').value=b.textContent;calc()});
-$('pos').onclick=()=>{const p=$('pos'),v=p.dataset.v;if(!v||!navigator.clipboard)return;navigator.clipboard.writeText(v).then(()=>{p.textContent='کپی شد';setTimeout(calc,900)},()=>{})};
+$('margin').onclick=()=>{const p=$('margin'),v=p.dataset.v;if(!v||!navigator.clipboard)return;navigator.clipboard.writeText(v).then(()=>{p.textContent='کپی شد';setTimeout(calc,900)},()=>{})};
 calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
